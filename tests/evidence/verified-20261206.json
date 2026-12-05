@@ -1,0 +1,387 @@
+{
+ "generated_at": "2026-12-05T16:56:48Z",
+ "server_local_date": "2026-12-06",
+ "origin": "https://quantum.xhagents.xyz",
+ "addresses": [
+  {
+   "address": "1BitcoinEaterAddressDontSendf59kuE",
+   "expected_note": "AMAN with a balance (never spent: 5,898 deposits, 0 spends)",
+   "card": {
+    "address": "1BitcoinEaterAddressDontSendf59kuE",
+    "network": "Bitcoin (mainnet)",
+    "type": "P2PKH",
+    "status": "safe",
+    "reason": "No outgoing transaction yet — only the hash of the key is visible.",
+    "balance": {
+     "btc": 13.41974675
+    },
+    "exposure_date": null,
+    "outgoing_txo": 0,
+    "received_txo": 5898,
+    "tx_count": 5716,
+    "notes": [],
+    "not_checked": [
+     "vaults / multisig scripts behind a single address",
+     "coin-era P2PK outputs, which have no 1… address that can be checked"
+    ],
+    "status_label": "AMAN",
+    "status_icon": "🟢",
+    "recommendation": "Your public key is not exposed. Do not send from this address except when you migrate; when you do migrate, send ALL of the balance in one transaction.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:56:48Z",
+    "data_source": [
+     "https://blockstream.info/api (fallback https://mempool.space/api)"
+    ],
+    "check_seconds": 0.615
+   }
+  },
+  {
+   "address": "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo",
+   "expected_note": "BAHAYA with a balance (reused address, 451 spent txos)",
+   "card": {
+    "address": "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo",
+    "network": "Bitcoin (mainnet)",
+    "type": "P2SH",
+    "status": "danger",
+    "reason": "This address has already spent an output, so its public key is on-chain.",
+    "balance": {
+     "btc": 248597.59320425
+    },
+    "exposure_date": null,
+    "outgoing_txo": 451,
+    "received_txo": 5569,
+    "tx_count": 5600,
+    "notes": [
+     "Exposure date not determined: this address has 5600 transactions, deeper than the 10-page scan window, so no date is reported rather than guessing one."
+    ],
+    "not_checked": [
+     "vaults / multisig scripts behind a single address",
+     "coin-era P2PK outputs, which have no 1… address that can be checked"
+    ],
+    "status_label": "BAHAYA",
+    "status_icon": "🔴",
+    "recommendation": "Consider migrating soon. Create a new wallet with a new seed, do not reuse the old address, and move all funds to an address that has never transacted.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:56:49Z",
+    "data_source": [
+     "https://blockstream.info/api (fallback https://mempool.space/api)"
+    ],
+    "check_seconds": 0.592
+   }
+  },
+  {
+   "address": "3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J",
+   "expected_note": "WASPADA, balance 0 (spent everything)",
+   "card": {
+    "address": "3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J",
+    "network": "Bitcoin (mainnet)",
+    "type": "P2SH",
+    "status": "caution",
+    "reason": "This address already spent an output, so the key is exposed, but it is empty.",
+    "balance": {
+     "btc": 0.0
+    },
+    "exposure_date": "2026-11-27",
+    "outgoing_txo": 26,
+    "received_txo": 26,
+    "tx_count": 52,
+    "notes": [
+     "Balance 0, there are no funds at risk."
+    ],
+    "not_checked": [
+     "vaults / multisig scripts behind a single address",
+     "coin-era P2PK outputs, which have no 1… address that can be checked"
+    ],
+    "status_label": "WASPADA",
+    "status_icon": "🟡",
+    "recommendation": "Your public key is already visible but the balance is empty. Do not top this address up again.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:56:51Z",
+    "data_source": [
+     "https://blockstream.info/api (fallback https://mempool.space/api)"
+    ],
+    "check_seconds": 2.539
+   }
+  },
+  {
+   "address": "bc1p0qgmkuz3uqhzkz9j3utm6n5dkrsg3vmq3pn33grknxhk8dyxnecsuu29an",
+   "expected_note": "Taproot edge case (key exposed by design)",
+   "card": {
+    "address": "bc1p0qgmkuz3uqhzkz9j3utm6n5dkrsg3vmq3pn33grknxhk8dyxnecsuu29an",
+    "network": "Bitcoin (mainnet)",
+    "type": "P2TR",
+    "status": "danger",
+    "reason": "Taproot shows a public key on the blockchain by design — that is not your fault, but a funded Taproot address is quantum-exposed.",
+    "balance": {
+     "btc": 0.05113857
+    },
+    "exposure_date": "2026-11-25",
+    "outgoing_txo": 50,
+    "received_txo": 55,
+    "tx_count": 52,
+    "notes": [
+     "A script-path-only spend can be more private, but that cannot be told from the address alone, so this is treated conservatively."
+    ],
+    "not_checked": [
+     "vaults / multisig scripts behind a single address",
+     "coin-era P2PK outputs, which have no 1… address that can be checked"
+    ],
+    "status_label": "BAHAYA",
+    "status_icon": "🔴",
+    "recommendation": "Consider migrating soon. Create a new wallet with a new seed, do not reuse the old address, and move all funds to an address that has never transacted.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:56:54Z",
+    "data_source": [
+     "https://blockstream.info/api (fallback https://mempool.space/api)"
+    ],
+    "check_seconds": 2.596
+   }
+  },
+  {
+   "address": "0xD77E432009Df8817de3aD45e221Aed3B2A73172A",
+   "expected_note": "smart-contract account edge case -> TIDAK DAPAT DINILAI",
+   "card": {
+    "address": "0xD77E432009Df8817de3aD45e221Aed3B2A73172A",
+    "network": "EVM (Ethereum, Base, Arbitrum One, Optimism, Polygon, BNB Chain)",
+    "type": "smart-contract account",
+    "status": "not_assessable",
+    "reason": "Contract code is deployed at this address on Base, so this is a smart-contract account: a public-key assessment does not apply.",
+    "balance": {
+     "native": 7.92e-06,
+     "per_chain": [
+      {
+       "chain": "Ethereum",
+       "symbol": "ETH",
+       "amount": 0.0
+      },
+      {
+       "chain": "Base",
+       "symbol": "ETH",
+       "amount": 7.92e-06
+      },
+      {
+       "chain": "Arbitrum One",
+       "symbol": "ETH",
+       "amount": 0.0
+      },
+      {
+       "chain": "Optimism",
+       "symbol": "ETH",
+       "amount": 0.0
+      },
+      {
+       "chain": "Polygon",
+       "symbol": "POL",
+       "amount": 0.0
+      },
+      {
+       "chain": "BNB Chain",
+       "symbol": "BNB",
+       "amount": 0.0
+      }
+     ]
+    },
+    "nonces": {
+     "Ethereum": 0,
+     "Base": 1,
+     "Arbitrum One": 0,
+     "Optimism": 0,
+     "Polygon": 0,
+     "BNB Chain": 0
+    },
+    "exposure_date": null,
+    "notes": [],
+    "not_checked": [
+     "smart-wallet key schemes",
+     "the contract's own upgrade or guard logic"
+    ],
+    "status_label": "TIDAK DAPAT DINILAI",
+    "status_icon": "⚪",
+    "recommendation": "This is a smart-contract account (or a contract), so a public-key assessment does not apply. Smart wallets use a different key scheme; check that wallet's own tooling instead.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:56:58Z",
+    "data_source": [
+     "https://ethereum-rpc.publicnode.com",
+     "https://base-rpc.publicnode.com",
+     "https://arbitrum-one-rpc.publicnode.com",
+     "https://optimism-rpc.publicnode.com",
+     "https://polygon-bor-rpc.publicnode.com",
+     "https://bsc-rpc.publicnode.com"
+    ],
+    "check_seconds": 4.07
+   }
+  },
+  {
+   "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+   "expected_note": "EIP-7702 delegated EOA edge case -> assessed as an EOA",
+   "card": {
+    "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+    "network": "EVM (Ethereum, Base, Arbitrum One, Optimism, Polygon, BNB Chain)",
+    "type": "EIP-7702 delegated EOA",
+    "status": "danger",
+    "reason": "This account already sent a transaction on at least one chain (Ethereum, Base, Arbitrum One, Optimism, Polygon, BNB Chain), so its public key is revealed — and the same key secures every EVM chain.",
+    "balance": {
+     "native": 602.16547438,
+     "per_chain": [
+      {
+       "chain": "Ethereum",
+       "symbol": "ETH",
+       "amount": 5.80602638
+      },
+      {
+       "chain": "Base",
+       "symbol": "ETH",
+       "amount": 3.12900819
+      },
+      {
+       "chain": "Arbitrum One",
+       "symbol": "ETH",
+       "amount": 0.15941176
+      },
+      {
+       "chain": "Optimism",
+       "symbol": "ETH",
+       "amount": 0.18107959
+      },
+      {
+       "chain": "Polygon",
+       "symbol": "POL",
+       "amount": 592.71986716
+      },
+      {
+       "chain": "BNB Chain",
+       "symbol": "BNB",
+       "amount": 0.1700813
+      }
+     ]
+    },
+    "nonces": {
+     "Ethereum": 5975,
+     "Base": 70,
+     "Arbitrum One": 14,
+     "Optimism": 40,
+     "Polygon": 1,
+     "BNB Chain": 14
+    },
+    "exposure_date": null,
+    "notes": [
+     "EIP-7702 delegation detected on Ethereum, Base, Optimism, BNB Chain — this is a delegated EOA, so it is still assessed as an EOA."
+    ],
+    "not_checked": [],
+    "status_label": "BAHAYA",
+    "status_icon": "🔴",
+    "recommendation": "Consider migrating soon. Create a new wallet with a new seed, do not reuse the old address, and move all funds to an address that has never transacted.",
+    "migration_plan": [
+     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
+     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly (Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send a small test transaction first, because that is exactly what would expose the public key.",
+     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet."
+    ],
+    "framing": "This status measures PUBLIC-KEY EXPOSURE, not whether a wallet is currently being attacked.",
+    "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that the funds are 100% safe from a future quantum attack.",
+    "checked_at": "2026-12-05T16:57:02Z",
+    "data_source": [
+     "https://ethereum-rpc.publicnode.com",
+     "https://base-rpc.publicnode.com",
+     "https://arbitrum-one-rpc.publicnode.com",
+     "https://optimism-rpc.publicnode.com",
+     "https://polygon-bor-rpc.publicnode.com",
+     "https://bsc-rpc.publicnode.com"
+    ],
+    "check_seconds": 4.11
+   }
+  }
+ ],
+ "http": {
+  "GET /health": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body_head": "{\"status\":\"ok\",\"service\":\"xh-quantum-safe-checker\",\"payment_gate\":\"on\",\"gate_error\":null,\"versions\":{\"checks\":\"1.0\",\"pricing\":\"2026-12-06\"},\"time\":\"2026-12-05T16:57:02Z\",\"free_ui_check\":\"/api/free-che"
+  },
+  "GET /api/pricing": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body_head": "{\"service\":\"XH Quantum-Safe Checker\",\"site\":\"https://quantum.xhagents.xyz\",\"currency\":\"USDC\",\"network\":\"Base (eip155:8453)\",\"updated\":\"2026-12-06\",\"free\":{\"ui_check\":{\"endpoint\":\"GET /api/free-check\","
+  },
+  "GET /.well-known/x402": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body_head": "{\n  \"version\": 1,\n  \"resources\": [\n    \"https://quantum.xhagents.xyz/api/check\",\n    \"https://quantum.xhagents.xyz/api/batch\",\n    \"https://quantum.xhagents.xyz/api/migration-plan\",\n    \"https://quant"
+  },
+  "GET /api/free-check": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "body_head": "{\"network\":\"Bitcoin (mainnet)\",\"type\":\"P2PKH\",\"status\":\"safe\",\"reason\":\"No outgoing transaction yet — only the hash of the key is visible.\",\"balance\":{\"btc\":13.41974675},\"exposure_date\":null,\"outgoi"
+  },
+  "GET /api/check (unpaid -> must be 402)": {
+   "status": 402,
+   "headers": {
+    "content-type": "application/json",
+    "payment-required": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9xdWFudHVtLnhoYWdlbnRzLnh5ei9hcGkvY2hlY2siLCJkZXNjcmlwdGlvbiI6IkNoZWNrIG9uZSBwdWJsaWMgQml0Y29pbiBvciBFVk0gYWRkcmVzcyBhbmQgcmV0dXJuIGl0cyBwdWJsaWMta2V5IGV4cG9zdXJlIHN0YXR1cyAoQU1BTi9XQVNQQURBL0JBSEFZQS9USURBSyBEQVBBVCBESU5JTEFJKSwgdGhlIGV2aWRlbmNlIGJlaGluZCBpdCwgdGhlIGJhbGFuY2UgYW5kIHRoZSBmaXhlZCBYSCBtaWdyYXRpb24gcGxhbi4gRGV0ZXJtaW5pc3RpYyBydWxlcywgbm8gTExNLiIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInNlcnZpY2VOYW1lIjoiWEggUXVhbnR1bS1TYWZlIENoZWNrZXIgLSBhcGktY2giLCJ0YWdzIjpbIng0MDIiLCJiYXNlIiwicXVhbnR1bSIsInNlY3VyaXR5Il19LCJhY2NlcHRzIjpbeyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MyIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwiYW1vdW50IjoiNTAwMDAiLCJwYXlUbyI6IjB4NmNiNTNmMDBhNTg2Zjc3MDRlMWY3MTIxYzJlMzk3YjU3OWViM2VkMCIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XSwiZXh0ZW5zaW9ucyI6eyJiYXphYXIiOnsiaW5mbyI6eyJpbnB1dCI6eyJ0eXBlIjoiaHR0cCIsInF1ZXJ5UGFyYW1zIjp7ImFkZHJlc3MiOiIxQml0Y29pbkVhdGVyQWRkcmVzc0RvbnRTZW5kZjU5a3VFIn0sIm1ldGhvZCI6IkdFVCJ9LCJvdXRwdXQiOnsidHlwZSI6Impzb24iLCJleGFtcGxlIjp7ImFkZHJlc3MiOiIxQml0Y29pbkVhdGVyQWRkcmVzc0RvbnRTZW5kZjU5a3VFIiwibmV0d29yayI6IkJpdGNvaW4gKG1haW5uZXQpIiwidHlwZSI6IlAyUEtIIiwic3RhdHVzIjoic2FmZSIsInN0YXR1c19sYWJlbCI6IkFNQU4iLCJiYWxhbmNlIjp7ImJ0YyI6MTMuNDJ9fX19LCJzY2hlbWEiOnsiJHNjaGVtYSI6Imh0dHBzOi8vanNvbi1zY2hlbWEub3JnL2RyYWZ0LzIwMjAtMTIvc2NoZW1hIiwidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiaW5wdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIiwiY29uc3QiOiJodHRwIn0sIm1ldGhvZCI6eyJ0eXBlIjoic3RyaW5nIiwiZW51bSI6WyJHRVQiLCJIRUFEIiwiREVMRVRFIl19LCJxdWVyeVBhcmFtcyI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIiwibWV0aG9kIl0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX0sIm91dHB1dCI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwiZXhhbXBsZSI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIl19fSwicmVxdWlyZWQiOlsiaW5wdXQiXX19LCJidWlsZGVyLWNvZGUiOnsiaW5mbyI6eyJhIjoiYmNfNTFtdDV6MTUifSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImEiOnsidHlwZSI6InN0cmluZyIsInBhdHRlcm4iOiJeW2EtejAtOV9dezEsMzJ9JCIsImRlc2NyaXB0aW9uIjoiQXBwIGJ1aWxkZXIgY29kZSJ9LCJ3Ijp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQiLCJkZXNjcmlwdGlvbiI6IldhbGxldCBidWlsZGVyIGNvZGUifSwicyI6eyJ0eXBlIjoiYXJyYXkiLCJtYXhJdGVtcyI6MTEsIml0ZW1zIjp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQifSwiZGVzY3JpcHRpb24iOiJTZXJ2aWNlIGJ1aWxkZXIgY29kZXMifX0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX19fX0=",
+    "x-price-usdc": "0.05",
+    "x-pay-to": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+    "x-network": "eip155:8453"
+   },
+   "body_head": "{\"xh_agents\": {\"note\": \"the terms are in the PAYMENT-REQUIRED response header; this block repeats the readable parts so a client that reads only the body can still judge the offer\", \"price_usdc\": \"0.0"
+  },
+  "POST /api/batch 3 (unpaid -> must be 402, total 0.15)": {
+   "status": 402,
+   "headers": {
+    "content-type": "application/json",
+    "payment-required": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9xdWFudHVtLnhoYWdlbnRzLnh5ei9hcGkvYmF0Y2giLCJkZXNjcmlwdGlvbiI6IkNoZWNrIHVwIHRvIDUwIHB1YmxpYyBhZGRyZXNzZXMgaW4gb25lIGNhbGwuIFByaWNlIGlzICQwLjA1IHBlciBhZGRyZXNzOiB0aGUgNDAyIGNoYWxsZW5nZSBxdW90ZXMgdGhlIHRvdGFsIGZvciB0aGUgYmF0Y2ggeW91IHBvc3RlZC4iLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJzZXJ2aWNlTmFtZSI6IlhIIFF1YW50dW0tU2FmZSBDaGVja2VyIC0gYXBpLWJhIiwidGFncyI6WyJ4NDAyIiwiYmFzZSIsInF1YW50dW0iLCJzZWN1cml0eSJdfSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJhc3NldCI6IjB4ODMzNTg5ZkNENmVEYjZFMDhmNGM3QzMyRDRmNzFiNTRiZEEwMjkxMyIsImFtb3VudCI6IjE1MDAwMCIsInBheVRvIjoiMHg2Y2I1M2YwMGE1ODZmNzcwNGUxZjcxMjFjMmUzOTdiNTc5ZWIzZWQwIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTRCBDb2luIiwidmVyc2lvbiI6IjIifX1dLCJleHRlbnNpb25zIjp7ImJhemFhciI6eyJpbmZvIjp7ImlucHV0Ijp7InR5cGUiOiJodHRwIiwiYm9keVR5cGUiOiJqc29uIiwiYm9keSI6eyJhZGRyZXNzZXMiOlsiMUJpdGNvaW5FYXRlckFkZHJlc3NEb250U2VuZGY1OWt1RSIsIjB4ZDhkQTZCRjI2OTY0YUY5RDdlRWQ5ZTAzRTUzNDE1RDM3YUE5NjA0NSJdfSwibWV0aG9kIjoiUE9TVCJ9LCJvdXRwdXQiOnsidHlwZSI6Impzb24iLCJleGFtcGxlIjp7ImNvdW50IjoyLCJyZXN1bHRzIjpbeyJzdGF0dXMiOiJzYWZlIn0seyJzdGF0dXMiOiJkYW5nZXIifV0sInRvdGFsX3VzZGMiOjAuMX19fSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImlucHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyIsImNvbnN0IjoiaHR0cCJ9LCJtZXRob2QiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsiUE9TVCIsIlBVVCIsIlBBVENIIl19LCJib2R5VHlwZSI6eyJ0eXBlIjoic3RyaW5nIiwiZW51bSI6WyJqc29uIiwiZm9ybS1kYXRhIiwidGV4dCJdfSwiYm9keSI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIiwibWV0aG9kIiwiYm9keVR5cGUiLCJib2R5Il0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX0sIm91dHB1dCI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwiZXhhbXBsZSI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIl19fSwicmVxdWlyZWQiOlsiaW5wdXQiXX19LCJidWlsZGVyLWNvZGUiOnsiaW5mbyI6eyJhIjoiYmNfNTFtdDV6MTUifSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImEiOnsidHlwZSI6InN0cmluZyIsInBhdHRlcm4iOiJeW2EtejAtOV9dezEsMzJ9JCIsImRlc2NyaXB0aW9uIjoiQXBwIGJ1aWxkZXIgY29kZSJ9LCJ3Ijp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQiLCJkZXNjcmlwdGlvbiI6IldhbGxldCBidWlsZGVyIGNvZGUifSwicyI6eyJ0eXBlIjoiYXJyYXkiLCJtYXhJdGVtcyI6MTEsIml0ZW1zIjp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQifSwiZGVzY3JpcHRpb24iOiJTZXJ2aWNlIGJ1aWxkZXIgY29kZXMifX0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX19fX0=",
+    "x-price-usdc": "0.15",
+    "x-pay-to": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+    "x-network": "eip155:8453"
+   },
+   "body_head": "{\"xh_agents\": {\"note\": \"the terms are in the PAYMENT-REQUIRED response header; this block repeats the readable parts so a client that reads only the body can still judge the offer\", \"price_usdc\": \"0.1"
+  },
+  "GET /api/report/pdf (unpaid -> must be 402)": {
+   "status": 402,
+   "headers": {
+    "content-type": "application/json",
+    "payment-required": "eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9xdWFudHVtLnhoYWdlbnRzLnh5ei9hcGkvcmVwb3J0L3BkZiIsImRlc2NyaXB0aW9uIjoiQnV5IGEgcGVyLXdhbGxldCBQREYgcmVwb3J0IChHRVQgZm9ybSwgYWRkcmVzcyBpbiB0aGUgcXVlcnkgc3RyaW5nKS4iLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL3BkZiIsInNlcnZpY2VOYW1lIjoiWEggUXVhbnR1bS1TYWZlIENoZWNrZXIgLSByZXBvcnQiLCJ0YWdzIjpbIng0MDIiLCJiYXNlIiwicXVhbnR1bSIsInNlY3VyaXR5Il19LCJhY2NlcHRzIjpbeyJzY2hlbWUiOiJleGFjdCIsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MyIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwiYW1vdW50IjoiMzk5MDAwMCIsInBheVRvIjoiMHg2Y2I1M2YwMGE1ODZmNzcwNGUxZjcxMjFjMmUzOTdiNTc5ZWIzZWQwIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTRCBDb2luIiwidmVyc2lvbiI6IjIifX1dLCJleHRlbnNpb25zIjp7ImJhemFhciI6eyJpbmZvIjp7ImlucHV0Ijp7InR5cGUiOiJodHRwIiwicXVlcnlQYXJhbXMiOnsiYWRkcmVzcyI6IjM0eHA0dlJvQ0dKeW0zeFI3eUNWUEZIb0NOeHY0VHdzZW8ifSwibWV0aG9kIjoiR0VUIn0sIm91dHB1dCI6eyJ0eXBlIjoianNvbiIsImV4YW1wbGUiOnsiY29udGVudF90eXBlIjoiYXBwbGljYXRpb24vcGRmIiwiYnl0ZXMiOjQxMjMwfX19LCJzY2hlbWEiOnsiJHNjaGVtYSI6Imh0dHBzOi8vanNvbi1zY2hlbWEub3JnL2RyYWZ0LzIwMjAtMTIvc2NoZW1hIiwidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsiaW5wdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIiwiY29uc3QiOiJodHRwIn0sIm1ldGhvZCI6eyJ0eXBlIjoic3RyaW5nIiwiZW51bSI6WyJHRVQiLCJIRUFEIiwiREVMRVRFIl19LCJxdWVyeVBhcmFtcyI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIiwibWV0aG9kIl0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX0sIm91dHB1dCI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwiZXhhbXBsZSI6eyJ0eXBlIjoib2JqZWN0In19LCJyZXF1aXJlZCI6WyJ0eXBlIl19fSwicmVxdWlyZWQiOlsiaW5wdXQiXX19LCJidWlsZGVyLWNvZGUiOnsiaW5mbyI6eyJhIjoiYmNfNTFtdDV6MTUifSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImEiOnsidHlwZSI6InN0cmluZyIsInBhdHRlcm4iOiJeW2EtejAtOV9dezEsMzJ9JCIsImRlc2NyaXB0aW9uIjoiQXBwIGJ1aWxkZXIgY29kZSJ9LCJ3Ijp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQiLCJkZXNjcmlwdGlvbiI6IldhbGxldCBidWlsZGVyIGNvZGUifSwicyI6eyJ0eXBlIjoiYXJyYXkiLCJtYXhJdGVtcyI6MTEsIml0ZW1zIjp7InR5cGUiOiJzdHJpbmciLCJwYXR0ZXJuIjoiXlthLXowLTlfXXsxLDMyfSQifSwiZGVzY3JpcHRpb24iOiJTZXJ2aWNlIGJ1aWxkZXIgY29kZXMifX0sImFkZGl0aW9uYWxQcm9wZXJ0aWVzIjpmYWxzZX19fX0=",
+    "x-price-usdc": "3.99",
+    "x-pay-to": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+    "x-network": "eip155:8453"
+   },
+   "body_head": "{\"xh_agents\": {\"note\": \"the terms are in the PAYMENT-REQUIRED response header; this block repeats the readable parts so a client that reads only the body can still judge the offer\", \"price_usdc\": \"3.9"
+  }
+ }
+}

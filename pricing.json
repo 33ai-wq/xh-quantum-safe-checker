@@ -1,0 +1,121 @@
+{
+  "service": "XH Quantum-Safe Checker",
+  "site": "https://quantum.xhagents.xyz",
+  "currency": "USDC",
+  "network": "Base (eip155:8453)",
+  "updated": "2026-12-06",
+  "free": {
+    "ui_check": {
+      "endpoint": "GET /api/free-check",
+      "price_usdc": 0,
+      "rate_limit_per_hour_ip": 10,
+      "label": "Free check in the web UI",
+      "includes": "status, reason, balance, recommendation (no exposure-date scan, no JSON document)"
+    }
+  },
+  "paid": [
+    {
+      "id": "api-check",
+      "method": "GET",
+      "path_key": "GET /api/check",
+      "path": "/api/check",
+      "price_usdc": 0.05,
+      "unit": "per check",
+      "mime_type": "application/json",
+      "label": "Single-address check (JSON, machine-readable)",
+      "checkout": "x402",
+      "live": true
+    },
+    {
+      "id": "api-batch",
+      "method": "POST",
+      "path_key": "POST /api/batch",
+      "path": "/api/batch",
+      "price_usdc": 0.05,
+      "unit": "per address",
+      "max_addresses": 50,
+      "mime_type": "application/json",
+      "label": "Batch check, up to 50 addresses (the 402 quotes the total)",
+      "checkout": "x402",
+      "live": true
+    },
+    {
+      "id": "api-migration-plan",
+      "method": "GET",
+      "path_key": "GET /api/migration-plan",
+      "path": "/api/migration-plan",
+      "price_usdc": 0.10,
+      "unit": "per address",
+      "mime_type": "application/json",
+      "label": "Migration-plan document for one address (JSON)",
+      "checkout": "x402",
+      "live": true
+    },
+    {
+      "id": "report-pdf",
+      "method": "POST",
+      "path_key": "POST /api/report/pdf",
+      "path": "/api/report/pdf",
+      "price_usdc": 3.99,
+      "unit": "per wallet",
+      "mime_type": "application/pdf",
+      "label": "PDF report for one wallet (result + migration plan + disclaimer + data date)",
+      "checkout": "x402",
+      "live": true,
+      "human_checkout": "coming_soon"
+    },
+    {
+      "id": "report-pdf",
+      "method": "GET",
+      "path_key": "GET /api/report/pdf",
+      "path": "/api/report/pdf",
+      "price_usdc": 3.99,
+      "unit": "per wallet",
+      "mime_type": "application/pdf",
+      "label": "PDF report for one wallet (GET form, address in the query string)",
+      "checkout": "x402",
+      "live": true,
+      "human_checkout": "coming_soon"
+    },
+    {
+      "id": "report-batch-pdf",
+      "method": "POST",
+      "path_key": "POST /api/report/batch-pdf",
+      "path": "/api/report/batch-pdf",
+      "price_usdc": 14.99,
+      "unit": "per batch (max 50 addresses)",
+      "max_addresses": 50,
+      "mime_type": "application/pdf",
+      "label": "Batch PDF report, up to 50 addresses",
+      "checkout": "x402",
+      "live": true,
+      "human_checkout": "coming_soon"
+    }
+  ],
+  "quote_only": [
+    {
+      "id": "treasury-dao-audit",
+      "price_label": "from $49",
+      "unit": "per engagement",
+      "label": "Treasury / DAO audit (more than 50 addresses or multisig)",
+      "checkout": "manual",
+      "live": false,
+      "contact": "https://xhagents.xyz/#contact",
+      "note": "Quote only. There is no automated checkout for this tier."
+    }
+  ],
+  "rules": {
+    "minimum_per_check_usdc": 0.05,
+    "no_charge_when_upstream_fails": true,
+    "settlement": "USDC on Base through the existing XH Agents x402 rail (CDP facilitator)",
+    "pay_to": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "cache_seconds": 60,
+    "cache_note": "A cached answer does not make a paid request free: the 402 challenge is still required."
+  },
+  "human_checkout": {
+    "browser_fiat_or_card": "coming_soon",
+    "note": "The human 'buy a PDF report' button in the UI says 'Coming soon' until a browser checkout exists. This is deliberate: no fake checkout is shipped. Machine buyers can already pay the same report through x402."
+  },
+  "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that funds are 100% safe from a future quantum attack."
+}

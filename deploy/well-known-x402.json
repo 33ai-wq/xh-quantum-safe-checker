@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "resources": [
+    "https://quantum.xhagents.xyz/api/check",
+    "https://quantum.xhagents.xyz/api/batch",
+    "https://quantum.xhagents.xyz/api/migration-plan",
+    "https://quantum.xhagents.xyz/api/report/pdf",
+    "https://quantum.xhagents.xyz/api/report/pdf",
+    "https://quantum.xhagents.xyz/api/report/batch-pdf"
+  ],
+  "entries": [
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/check",
+        "description": "Public-key exposure check for one Bitcoin or EVM address: status, reason, balance, exposure date and the fixed migration plan. Deterministic, no LLM.",
+        "mimeType": "application/json"
+      },
+      "x402Version": 2,
+      "method": "GET",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "0.05"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    },
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/batch",
+        "description": "Public-key exposure check for up to 50 addresses in one call. USD 0.05 per address; the 402 challenge quotes the total for the posted list.",
+        "mimeType": "application/json"
+      },
+      "x402Version": 2,
+      "method": "POST",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "0.05"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    },
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/migration-plan",
+        "description": "Migration-plan document for one address: what to do, in three fixed steps.",
+        "mimeType": "application/json"
+      },
+      "x402Version": 2,
+      "method": "GET",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "0.10"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "100000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    },
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/report/pdf",
+        "description": "Per-wallet PDF report: exposure result, migration plan, not-checked list and disclaimer, with the data date.",
+        "mimeType": "application/pdf"
+      },
+      "x402Version": 2,
+      "method": "POST",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "3.99"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "3990000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    },
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/report/pdf",
+        "description": "Per-wallet PDF report (GET form, address in the query string).",
+        "mimeType": "application/pdf"
+      },
+      "x402Version": 2,
+      "method": "GET",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "3.99"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "3990000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    },
+    {
+      "resource": {
+        "url": "https://quantum.xhagents.xyz/api/report/batch-pdf",
+        "description": "Batch PDF report for up to 50 addresses, with a result summary.",
+        "mimeType": "application/pdf"
+      },
+      "x402Version": 2,
+      "method": "POST",
+      "price": {
+        "mode": "fixed",
+        "currency": "USD",
+        "amount": "14.99"
+      },
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "14990000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          }
+        }
+      ]
+    }
+  ],
+  "info": {
+    "title": "XH Quantum-Safe Checker",
+    "description": "Public-key exposure checks for Bitcoin and EVM addresses, settled per call in USDC on Base. Free rate-limited check in the browser; JSON and PDF reports over x402. This measures public-key exposure, not whether a wallet is under attack.",
+    "homepage": "https://quantum.xhagents.xyz/",
+    "contact": {
+      "name": "XH Agents",
+      "url": "https://xhagents.xyz"
+    },
+    "networks": [
+      "eip155:8453"
+    ],
+    "asset": "USDC on Base (eip155:8453)",
+    "price_range_usd": {
+      "min": "0.05",
+      "max": "14.99"
+    },
+    "free": {
+      "endpoint": "https://quantum.xhagents.xyz/api/free-check",
+      "rate_limit_per_hour_ip": 10
+    },
+    "pricing_document": "https://quantum.xhagents.xyz/api/pricing",
+    "update_date": "2026-12-06"
+  },
+  "instructions": "Unpaid requests receive HTTP 402 with the challenge in the PAYMENT-REQUIRED header and a readable xh_agents block in the body. Prices: GET /api/check $0.05, POST /api/batch $0.05 per address, GET /api/migration-plan $0.10, PDF reports $3.99 and $14.99. Nothing is charged when a chain read fails (502)."
+}

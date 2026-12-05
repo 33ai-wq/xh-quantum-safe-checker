@@ -1,0 +1,21 @@
+[Unit]
+Description=XH Quantum-Safe Checker (x402 paid API + free UI check, loopback 8998)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/xh-quantum
+ExecStart=/home/ubuntu/prpo_ai/venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8998 --log-level warning
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+Environment=XH_QUANTUM_PORT=8998
+Environment=XH_QUANTUM_SITE=https://quantum.xhagents.xyz
+# one source for the treasury: the same value the rest of the fleet uses
+Environment=XH_TREASURY_BASE=0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0
+# Etherscan key is optional; without it no EVM first-transaction date is reported
+EnvironmentFile=-/home/ubuntu/keys/etherscan_env
+
+[Install]
+WantedBy=multi-user.target

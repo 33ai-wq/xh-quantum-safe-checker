@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XH Quantum-Safe Checker — is your public key exposed?</title>
+<meta name="description" content="Check one Bitcoin or EVM address for public-key exposure. Free in the browser, JSON/x402 API for agents, migration plan included. Not financial advice." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9B%9B%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#0a0a0f; --panel:#12121a; --panel2:#171722; --line:#242433; --txt:#e8e8ef;
+    --dim:#9a9ab0; --accent:#5ce1c4; --accent2:#7aa2ff;
+    --safe:#3ddc84; --caution:#ffc857; --danger:#ff5c5c; --na:#9aa0b4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+       background-image:radial-gradient(900px 500px at 15% -10%,rgba(92,225,196,.07),transparent 60%),
+                         radial-gradient(900px 500px at 90% 0%,rgba(122,162,255,.06),transparent 60%);}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+        background:linear-gradient(140deg,rgba(92,225,196,.22),rgba(122,162,255,.18));
+        display:grid;place-items:center;font-size:17px}
+  h1{font-size:17px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--dim);font-size:12px;margin-top:2px}
+  nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+  nav button{background:none;border:0;color:var(--dim);padding:7px 14px;border-radius:7px;cursor:pointer;
+             font:inherit;font-size:13px}
+  nav button.on{background:var(--panel2);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1 1 340px;min-width:0;background:#0e0e15;border:1px solid var(--line);border-radius:10px;
+                   color:var(--txt);padding:13px 14px;font:inherit;outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  .btn{background:var(--accent);color:#04120e;border:0;border-radius:10px;padding:13px 20px;font:inherit;
+       font-weight:700;cursor:pointer;letter-spacing:.5px}
+  .btn[disabled]{background:#2a2a38;color:#7d7d90;cursor:not-allowed}
+  .hint{color:var(--dim);font-size:12px;margin-top:10px}
+  .card{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none}
+  .card.on{display:block}
+  .card .top{padding:16px 18px;background:var(--panel2);border-bottom:1px solid var(--line);
+             display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .badge{font-weight:700;padding:6px 12px;border-radius:999px;font-size:13px;letter-spacing:.5px}
+  .b-safe{background:rgba(61,220,132,.14);color:var(--safe);border:1px solid rgba(61,220,132,.35)}
+  .b-caution{background:rgba(255,200,87,.14);color:var(--caution);border:1px solid rgba(255,200,87,.35)}
+  .b-danger{background:rgba(255,92,92,.14);color:var(--danger);border:1px solid rgba(255,92,92,.35)}
+  .b-na{background:rgba(154,160,180,.14);color:var(--na);border:1px solid rgba(154,160,180,.35)}
+  .rows{padding:4px 18px 18px}
+  .row{display:flex;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .row:last-child{border-bottom:0}
+  .k{color:var(--dim);min-width:130px;font-size:12.5px;padding-top:2px}
+  .v{flex:1;min-width:220px;word-break:break-all}
+  .sec{padding:14px 18px;border-top:1px solid var(--line)}
+  .sec h3{margin:0 0 8px;font-size:13px;color:var(--accent);letter-spacing:.4px;text-transform:uppercase}
+  .step{display:flex;gap:10px;margin-bottom:8px}
+  .step .n{color:var(--accent2);font-weight:700}
+  .warn{background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.35);color:#ffb3b3;
+        border-radius:12px;padding:14px 16px;margin-top:18px;display:none}
+  .warn.on{display:block}
+  .note{color:var(--dim);font-size:12px}
+  .mono{font-size:12.5px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase}
+  .price{color:var(--accent);font-weight:700;white-space:nowrap}
+  .soon{color:var(--dim);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;white-space:nowrap}
+  .quote{color:var(--accent2);text-decoration:none;border-bottom:1px dotted var(--accent2)}
+  .fan{display:none}
+  .fan.on{display:block}
+  .ctx{color:var(--txt);font-size:13.5px}
+  .ctx p{margin:0 0 10px}
+  footer{margin-top:34px;color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);padding-top:16px}
+  footer a{color:var(--accent2);text-decoration:none}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid #0a0a0f;border-top-color:var(--accent);
+        border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="mark">⛛</div>
+      <div>
+        <h1>XH Quantum-Safe Checker</h1>
+        <div class="sub">public-key exposure check · Bitcoin + EVM · deterministic, no LLM</div>
+      </div>
+    </div>
+    <nav>
+      <button class="on" data-tab="check">Check</button>
+      <button data-tab="pricing">Pricing</button>
+      <button data-tab="context">Context</button>
+    </nav>
+  </header>
+
+  <!-- ── CHECK ─────────────────────────────────────────────────────────────── -->
+  <section class="fan on" id="tab-check">
+    <div class="panel">
+      <form id="f">
+        <input id="addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+               placeholder="Bitcoin (1… / 3… / bc1q… / bc1p…) or EVM (0x + 40 hex)" />
+        <button class="btn" id="go" type="submit">CHECK NOW</button>
+      </form>
+      <div class="hint">
+        Free, up to 10 checks per hour. We never ask for, accept, or store a seed phrase or private key —
+        a public address is all that is needed. Nothing about your input is stored or logged.
+      </div>
+      <div class="warn" id="warn"></div>
+    </div>
+    <div class="card" id="card">
+      <div class="top">
+        <div><b id="c-addr" class="mono"></b></div>
+        <span class="badge" id="c-badge"></span>
+      </div>
+      <div class="rows" id="c-rows"></div>
+      <div class="sec" id="c-why"><h3>Why this status</h3><div id="c-reason"></div><div id="c-notes" class="note"></div></div>
+      <div class="sec"><h3>What XH recommends</h3><div id="c-reco"></div></div>
+      <div class="sec"><h3>Migration plan</h3><div id="c-plan"></div></div>
+      <div class="sec"><h3>Not checked</h3><div id="c-nc" class="note"></div></div>
+      <div class="sec note" id="c-disc"></div>
+    </div>
+  </section>
+
+  <!-- ── PRICING ───────────────────────────────────────────────────────────── -->
+  <section class="fan" id="tab-pricing">
+    <div class="panel">
+      <h3 style="margin:0 0 4px;color:var(--accent);font-size:13px;letter-spacing:.4px">PRICING</h3>
+      <div class="note" id="price-meta"></div>
+      <table style="margin-top:14px">
+        <thead><tr><th>Offer</th><th>Price</th><th>How to buy</th></tr></thead>
+        <tbody id="price-rows"></tbody>
+      </table>
+      <div class="note" style="margin-top:14px" id="price-notes"></div>
+    </div>
+  </section>
+
+  <!-- ── CONTEXT ───────────────────────────────────────────────────────────── -->
+  <section class="fan" id="tab-context">
+    <div class="panel">
+      <h3 style="margin:0 0 10px;color:var(--accent);font-size:13px;letter-spacing:.4px">CONTEXT</h3>
+      <div class="ctx">
+        <p>On 2 December 2026 the NSA published the advisory “Immediate Actions to Push Toward Post-Quantum”
+           for National Security Systems operators, asking them to accelerate the move to post-quantum
+           cryptography; Cloudflare moved its own full post-quantum target from 2029 to 2027 on 3 December.</p>
+        <p>The cryptographic research that triggered this (lattice papers published 30 November 2026) is
+           theoretical: the NSA, CISA and ONCD said publicly that it does not present an immediate and
+           widespread threat to cryptography in use today.</p>
+        <p>No public evidence exists that ECDSA or Schnorr secp256k1 — the signatures behind Bitcoin and
+           Ethereum — has been broken; BIP-360 for Bitcoin is still a draft with no activation date, and
+           mainnet post-quantum signature standards are not live. This checker therefore measures what is
+           already visible on-chain today: whether your public key has been exposed.</p>
+      </div>
+      <div class="note" style="margin-top:10px">
+        Sources: NSA advisory “Immediate Actions to Push Toward Post-Quantum” (CSA, 2 December 2026) ·
+        Cloudflare blog “Project Quantum Leap” (3 December 2026) · bitcoin/bips BIP-360 (Draft).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    This is not financial advice. The check is based on public-key exposure and is not a guarantee that funds
+    are 100% safe from a future quantum attack. No seed phrase, private key or address is ever stored.<br />
+    XH Agents team · <a href="https://xhagents.xyz">https://xhagents.xyz</a> ·
+    machine buyers: <a href="/api/pricing">/api/pricing</a> · <a href="/api/check">/api/check</a> ·
+    <a href="/health">/health</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+      c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = n => '$' + Number(n).toFixed(2);
+
+  // tabs
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.fan').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    $('#tab-' + b.dataset.tab).classList.add('on');
+    if (b.dataset.tab === 'pricing') loadPricing();
+  });
+
+  const warn = (msg) => { const w = $('#warn'); w.innerHTML = esc(msg); w.classList.toggle('on', !!msg); };
+
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const a = $('#addr').value.trim();
+    warn('');
+    if (!a) { warn('Enter one public address.'); return; }
+    const btn = $('#go');
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>CHECKING';
+    try {
+      const r = await fetch('/api/free-check?address=' + encodeURIComponent(a), {headers: {'accept':'application/json'}});
+      const body = await r.json().catch(() => ({}));
+      if (r.status === 400) {
+        warn((body.message || 'That input was refused.').replace('Never paste a seed phrase or a private key anywhere.',
+          'NEVER paste a seed phrase or private key anywhere.'));
+        $('#card').classList.remove('on'); return;
+      }
+      if (r.status === 429) { warn(body.message || 'Rate limit reached.'); return; }
+      if (r.status === 502) { warn(body.message || 'Could not fetch data, please try again.'); return; }
+      if (!r.ok) { warn('Could not fetch data, please try again. (HTTP ' + r.status + ')'); return; }
+      render(body);
+    } catch (err) {
+      warn('Could not reach the checker. Could not fetch data, please try again.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'CHECK NOW';
+    }
+  };
+
+  function balText(b){
+    if (!b) return '—';
+    if (b.btc != null) return b.btc + ' BTC';
+    const parts = (b.per_chain || []).filter(p => p.amount > 0)
+      .map(p => p.amount + ' ' + p.symbol + ' <span class="mono">(' + esc(p.chain) + ')</span>');
+    return (b.native || 0) + ' native total' + (parts.length ? ' · ' + parts.join(' · ') : ' (all chains empty)');
+  }
+
+  function render(c){
+    const cls = {safe:'b-safe', caution:'b-caution', danger:'b-danger', not_assessable:'b-na'}[c.status] || 'b-na';
+    $('#c-addr').textContent = c.address || '(stored nothing: the free check does not echo the address)';
+    const badge = $('#c-badge');
+    badge.className = 'badge ' + cls;
+    badge.textContent = (c.status_icon || '') + ' ' + (c.status_label || c.status);
+    const rows = [
+      ['Network', esc(c.network)],
+      ['Script / account type', esc(c.type)],
+      ['Balance', balText(c.balance)],
+      ['Public key exposed since', c.exposure_date ? esc(c.exposure_date) + ' (UTC)' : 'not determined from the data read'],
+      ['Checked at (UTC)', esc(c.checked_at)],
+      ['Data source', (c.data_source||[]).map(esc).join('<br />')]
+    ];
+    $('#c-rows').innerHTML = rows.map(r =>
+      '<div class="row"><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>').join('');
+    $('#c-reason').textContent = c.reason || '';
+    $('#c-notes').innerHTML = (c.notes || []).map(n => '· ' + esc(n)).join('<br />');
+    $('#c-reco').textContent = c.recommendation || '';
+    $('#c-plan').innerHTML = (c.migration_plan || []).map((s,i) =>
+      '<div class="step"><span class="n">' + (i+1) + '.</span><span>' + esc(s) + '</span></div>').join('');
+    $('#c-nc').innerHTML = (c.not_checked || []).map(n => '· ' + esc(n)).join('<br />') || '· nothing';
+    $('#c-disc').innerHTML = esc(c.framing || '') + '<br />' + esc(c.disclaimer || '') +
+      (c.notice ? '<br />' + esc(c.notice) : '') +
+      (c.remaining_free_this_hour != null ? ' · free checks left this hour: ' + c.remaining_free_this_hour : '');
+    $('#card').classList.add('on');
+  }
+
+  let pricingLoaded = false;
+  async function loadPricing(){
+    if (pricingLoaded) return;
+    try {
+      const p = await (await fetch('/api/pricing')).json();
+      $('#price-meta').textContent = p.service + ' · ' + p.currency + ' on ' + p.network +
+        ' · updated ' + p.updated + ' · pay-to ' + p.rules.pay_to;
+      let h = '';
+      h += '<tr><td>' + esc(p.free.ui_check.label) + '</td><td class="price">free</td>' +
+           '<td class="note">in this page, max ' + p.free.ui_check.rate_limit_per_hour_ip + '/hour per IP</td></tr>';
+      p.paid.forEach(r => {
+        const soon = r.human_checkout === 'coming_soon';
+        h += '<tr><td>' + esc(r.label) + '<div class="mono">' + esc(r.path) + ' (' + esc(r.unit) + ')</div></td>' +
+             '<td class="price">' + money(r.price_usdc) + '</td>' +
+             '<td>' + (soon
+                ? '<span class="soon" title="The machine rail is live: an agent can pay this through x402 today. Browser checkout is not built yet, so no fake checkout is shown.">Buy in browser — coming soon</span><div class="note">agents: live via x402</div>'
+                : '<span class="note">agent, via x402</span>') + '</td></tr>';
+      });
+      (p.quote_only || []).forEach(q => {
+        h += '<tr><td>' + esc(q.label) + '<div class="mono">' + esc(q.unit) + '</div></td>' +
+             '<td class="price">' + esc(q.price_label) + '</td>' +
+             '<td><a class="quote" href="' + esc(q.contact) + '">Request a quote</a><div class="note">quote only, no automated checkout</div></td></tr>';
+      });
+      $('#price-rows').innerHTML = h;
+      $('#price-notes').innerHTML = 'A cached answer does not make a paid request free: the x402 challenge is still ' +
+        'required. If an upstream chain read fails, nothing is charged. ' + esc(p.disclaimer);
+      pricingLoaded = true;
+    } catch(e) {
+      $('#price-rows').innerHTML = '<tr><td colspan="3" class="note">Could not load the price list. Try again.</td></tr>';
+    }
+  }
+})();
+</script>
+</body>
+</html>
