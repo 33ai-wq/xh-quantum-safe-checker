@@ -1,0 +1,12 @@
+{
+ "url": "https://quantum.xhagents.xyz/api/check?address=1BitcoinEaterAddressDontSendf59kuE",
+ "method": "GET",
+ "wallet": "base_treasury",
+ "payer": "0x99Cc2cA01841ca704C834415b5909bE591f36d27",
+ "price_usd": 0.05,
+ "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+ "http_status": 200,
+ "settlement_proof": "success=True error_reason=None error_message=None payer='0x99Cc2cA01841ca704C834415b5909bE591f36d27' transaction='0xacb27401d78a967c35194dd9ba12ca33e2a194bcde91cefb0a7d824e4bf669cb' network='eip155:8453' amount=None extensions=None extension_responses=None extra=None",
+ "body_file": "tests/evidence/paid-call-check-20261206.json",
+ "at": 1796491807
+}

@@ -1,0 +1,12 @@
+{
+ "url": "https://quantum.xhagents.xyz/api/batch",
+ "method": "POST",
+ "wallet": "base_treasury",
+ "payer": "0x99Cc2cA01841ca704C834415b5909bE591f36d27",
+ "price_usd": 0.05,
+ "payTo": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0",
+ "http_status": 200,
+ "settlement_proof": "success=True error_reason=None error_message=None payer='0x99Cc2cA01841ca704C834415b5909bE591f36d27' transaction='0xe2cdb6fdb6dfb3d619b4ca0dcdf569fccd96c279b8c5ed25a349cdf849531b31' network='eip155:8453' amount=None extensions=None extension_responses=None extra=None",
+ "body_file": "tests/evidence/paid-call-batch-20261206.json",
+ "at": 1796491884
+}

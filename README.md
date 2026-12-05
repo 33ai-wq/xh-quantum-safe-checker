@@ -95,16 +95,25 @@ XH_QUANTUM_PORT=8998 /home/ubuntu/prpo_ai/venv/bin/python -m uvicorn app:app --h
 | `0xD77E432009Df8817de3aD45e221Aed3B2A73172A` | contract (minimal proxy) | ⚪ TIDAK DAPAT DINILAI | 0.00000792 ETH on Base |
 | `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` | EIP-7702 delegated EOA | 🔴 BAHAYA — nonce 70 on Base, 5,975 on Ethereum | 602.16 native across 6 chains |
 
-Full machine-readable evidence: `tests/evidence/verified-20261205.json`.
+Full machine-readable evidence: `tests/evidence/verified-20261206.json`.
+
+## Paid-path proof — done (6 Dec 2026)
+
+| route | price | result | settlement tx (Base) |
+|---|---|---|---|
+| `GET /api/check` | $0.05 | HTTP 200 + the result card | `0xacb27401d78a967c35194dd9ba12ca33e2a194bcde91cefb0a7d824e4bf669cb` |
+| `POST /api/batch` (1 address) | $0.05 | HTTP 200 + the batch result | `0xe2cdb6fdb6dfb3d619b4ca0dcdf569fccd96c279b8c5ed25a349cdf849531b31` |
+
+Re-checked independently from the receipts (read-only): both transactions are `status=1`, blocks 66507157
+and 66507543, and each carries an ERC-20 `Transfer` of exactly **0.050000 USDC** from the payer
+`0x99Cc2cA01841ca704C834415b5909bE591f36d27` to the treasury
+`0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0` — **0.100000 USDC settled** in total. Raw response bodies plus
+the settlement receipts are in `tests/evidence/paid-call-*-20261206.json`. A 2-address batch challenge
+(unpaid, therefore free) quoted **$0.10**, so the batch total really is computed from the body you post.
 
 ## Honest gaps
 
-* The **"paid request → result"** proof needs one real $0.05 settlement. The buyer test wallet
-  (`0x99Cc2cA01841ca704C834415b5909bE591f36d27`) holds **0.048286 USDC**, just under the minimum price
-  (a price below $0.05 is forbidden), and no other wallet we hold has ≥ $0.05 on Base. The harness
-  (`/home/ubuntu/prpo_ai/pay_x402_sdk.py`) refuses before signing and prints the balance check, so the
-  proof is one funded command away — it is reported as **not yet done**, never as done.
-* The browser "buy a PDF report" button says **coming soon** on purpose: no fake checkout is shipped.
+* The browser "buy a PDF report" button still says **coming soon** on purpose: no fake checkout is shipped.
   Machine buyers can already pay the same report over x402.
 * `ETHERSCAN_API_KEY` is not configured, so no EVM first-transaction date is reported (the field is
   simply absent — it is never guessed).

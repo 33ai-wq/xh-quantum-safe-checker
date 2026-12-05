@@ -3,4 +3,3 @@ __pycache__/
 *.staged
 state/
 .env
-*.receipt.json
