@@ -377,10 +377,15 @@ async def x402_gate(request: Request, call_next):
     if not paid:
         return await call_next(request)
 
+    had_payment = bool(request.headers.get("x-payment") or request.headers.get("payment-signature"))
     resp = await GATE(request, call_next)
     if resp.status_code == 402:
         count(path, "challenge_402")
         return _enrich_402(resp, key)
+    if resp.status_code < 400 and not had_payment:
+        # MUST never happen: a paid route answered without a verified payment. Counter, don't hide it.
+        log.error("paid route %s answered %s with NO payment header", path, resp.status_code)
+        count(path, "served_without_payment")
     return resp
 
 
