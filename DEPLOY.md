@@ -101,8 +101,40 @@ The buyer harness already exists and enforces a price ceiling, an asset allowlis
    --max-usd 0.05 --dry                     # drop --dry to actually settle
 ```
 
-It needs ≥ $0.05 USDC on Base in the payer wallet. At deploy time
-`0x99Cc2cA01841ca704C834415b5909bE591f36d27` held `0.048286` USDC, so it refuses — correctly.
+It needs ≥ the price in USDC on Base in the payer wallet.
+
+## 7b. Controlled reduced-price window (for a browser test) — how to do it safely
+
+The published price lives in `pricing.json`. For a one-off browser test, override it for the PDF route
+ONLY, with an env drop-in, and never edit the published price:
+
+```bash
+sudo tee /etc/systemd/system/xh-quantum.service.d/test-price.conf >/dev/null <<'EOF'
+[Service]
+Environment=XH_QUANTUM_PDF_TEST_PRICE=0.40
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart xh-quantum.service
+curl -s https://quantum.xhagents.xyz/health | grep -A4 test_price_override   # must say active:true
+curl -si "https://quantum.xhagents.xyz/api/report/pdf?address=…" | grep x-price-usdc   # 0.40
+# ... run the test ...
+sudo rm -f /etc/systemd/system/xh-quantum.service.d/test-price.conf
+sudo systemctl daemon-reload && sudo systemctl restart xh-quantum.service
+curl -s https://quantum.xhagents.xyz/api/pricing | grep price_usdc             # back to 3.99
+```
+
+While the override is on it is logged at startup as a WARNING and shown in `/health` and
+`/api/pricing`, so an override left on by accident is visible, not silent. The facilitator refuses any
+authorization above the payer's USDC balance (`insufficient_funds`), so a test price must be affordable
+by the funded wallet.
+
+## 7c. Browser buy flow, tested locally against the live API
+
+```bash
+# terminal 1: local stand-in for the wallet + the origin (proxies /api/* to the live service)
+/home/ubuntu/prpo_ai/venv/bin/python /home/ubuntu/xh-quantum/tests/e2e_browser_buy.py --port 9055
+# then drive a browser at http://127.0.0.1:9055/, inject a window.ethereum stub that POSTs its typed
+# data to /sign, click "Buy in the browser", and assert "Paid and delivered" + a Basescan tx link.
+```
 
 ## 8. Price changes
 

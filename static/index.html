@@ -68,6 +68,23 @@
   .soon{color:var(--dim);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;
         white-space:normal;display:inline-block;max-width:100%}
   .quote{color:var(--accent2);text-decoration:none;border-bottom:1px dotted var(--accent2)}
+  .quote-box{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .mail-addr{margin-top:2px;word-break:break-all;color:var(--txt)}
+  .copy-btn{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;
+            padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .copy-btn:hover{border-color:var(--accent2);color:var(--txt)}
+  /* buy-in-browser panel (PDF report) */
+  .buy{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:210px}
+  .buy input{background:#0e0e15;border:1px solid var(--line);border-radius:9px;color:var(--txt);
+             padding:9px 11px;font:inherit;font-size:12.5px;width:100%;min-width:180px}
+  .buy input:focus{border-color:var(--accent)}
+  .wallet-row{display:flex;gap:6px;flex-wrap:wrap}
+  .btn.small{padding:9px 13px;font-size:12.5px;border-radius:9px}
+  .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--line);font-weight:500}
+  .btn.ghost:hover{border-color:var(--accent2)}
+  .buy-status{font-size:12px;color:var(--dim);line-height:1.5}
+  .buy-status.ok{color:var(--safe)}
+  .buy-status.bad{color:var(--danger)}
   .fan{display:none}
   .fan.on{display:block}
   .ctx{color:var(--txt);font-size:13.5px}
@@ -197,7 +214,251 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
       c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money = n => '$' + Number(n).toFixed(2);
+  function money(n){ return '$' + Number(n).toFixed(2); }
+
+  // Quote request -> our agent mailbox, with the subject and the scope template pre-filled.
+  // The template never asks for a wallet address (we ask for scope, not addresses).
+  function quoteMailto(q){
+    const body = (q.request_fields || []).join('\n');
+    return 'mailto:' + q.contact_email
+         + '?subject=' + encodeURIComponent(q.contact_subject || 'Quote request')
+         + '&body=' + encodeURIComponent(body);
+  }
+  function copyEmail(btn, email){
+    const done = () => { const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = t, 1600); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(btn.closest('.quote-box').querySelector('.mail-addr'));
+                            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+                            try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = 'Copy: ' + email; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  // ── Paying for the PDF in the browser ────────────────────────────────────────────────────────────
+  // The rail is the SAME x402 exact challenge the machine path uses (one ledger, one treasury): the
+  // wallet signs an EIP-3009 TransferWithAuthorization, the CDP facilitator settles it and pays the
+  // gas, and the SAME request is retried with the X-PAYMENT header. Nothing is charged until the
+  // server has a finished PDF to hand back (a failed chain read answers 502 with no settlement).
+  const XH = {
+    usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    chainId: 8453, chainHex: '0x2105',
+    wcProjectId: '886f8719c01b034b65dad40b625434a8',
+    libUrl: 'https://xhagents.xyz/trading/xh-lib.v1.js',
+    domainTypes: [
+      { name: 'name', type: 'string' }, { name: 'version', type: 'string' },
+      { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }],
+    authTypes: [
+      { name: 'from', type: 'address' }, { name: 'to', type: 'address' },
+      { name: 'value', type: 'uint256' }, { name: 'validAfter', type: 'uint256' },
+      { name: 'validBefore', type: 'uint256' }, { name: 'nonce', type: 'bytes32' }]
+  };
+  const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+  const b64encode = s => { const u = new TextEncoder().encode(s); let o = '';
+                           for (const b of u) o += String.fromCharCode(b); return btoa(o); };
+  const shortAddr = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+
+  function injectedProviders(){
+    const found = [];
+    (window.__xh6963 || []).forEach(p => found.push(p));
+    if (!found.length && window.ethereum) found.push({ info: { name: 'Browser wallet', uuid: 'legacy' }, provider: window.ethereum });
+    return found;
+  }
+  window.addEventListener('eip6963:announceProvider', e => {
+    window.__xh6963 = window.__xh6963 || [];
+    if (!window.__xh6963.some(x => x.info.uuid === e.detail.info.uuid)) window.__xh6963.push(e.detail);
+  });
+  try { window.dispatchEvent(new Event('eip6963:requestProvider')); } catch (e) {}
+
+  let libPromise = null;
+  function loadXHLib(){
+    if (window.XHLib) return Promise.resolve(window.XHLib);
+    if (libPromise) return libPromise;
+    libPromise = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = XH.libUrl; s.async = true;
+      s.onload = () => window.XHLib ? res(window.XHLib) : rej(new Error('wallet_lib_unknown'));
+      s.onerror = () => rej(new Error('wallet_lib_offline'));
+      document.head.appendChild(s);
+    });
+    return libPromise;
+  }
+
+  async function connectWallet(kind){
+    if (kind === 'injected'){
+      const list = injectedProviders();
+      if (!list.length) throw new Error('no_wallet');
+      const p = list[0].provider;
+      const accts = await p.request({ method: 'eth_requestAccounts' });
+      return { provider: p, account: accts[0], label: list[0].info.name };
+    }
+    const XHL = await loadXHLib();
+    const p = await XHL.EthereumProvider.init({ projectId: XH.wcProjectId, chains: [XH.chainId],
+                                               showQrModal: true, metadata: {
+                                                 name: 'XH Quantum-Safe Checker', description: 'PDF report',
+                                                 url: location.origin, icons: [location.origin + '/favicon.ico'] } });
+    const accts = await p.enable();
+    return { provider: p, account: accts[0], label: 'WalletConnect' };
+  }
+
+  async function ensureBase(provider){
+    const cid = await provider.request({ method: 'eth_chainId' });
+    if (parseInt(cid, 16) === XH.chainId) return;
+    try {
+      await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: XH.chainHex }] });
+    } catch (e) {
+      if (e && (e.code === 4902 || e.code === -32603)) {
+        await provider.request({ method: 'wallet_addEthereumChain', params: [{
+          chainId: XH.chainHex, chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+          rpcUrls: ['https://mainnet.base.org'], blockExplorerUrls: ['https://basescan.org'] }] });
+        return;
+      }
+      throw new Error('chain_declined');
+    }
+  }
+
+  function randomNonce(){
+    const words = new Uint32Array(8).map(() => Math.floor(Math.random() * 4294967296));
+    return '0x' + Array.from(words).map(w => w.toString(16).padStart(8, '0')).join('');
+  }
+
+  let buyInFlight = false;
+  const paidOnce = {};                     // in memory only: nothing about the buyer is stored
+
+  async function buyPdf(btn, status, url, force){
+    if (buyInFlight) return;                                   // double-click guard
+    const addr = (document.querySelector('#buy-pdf input') || {}).value || '';
+    if (!addr.trim()) { status.innerHTML = 'Enter one public address for the report.'; return; }
+    const acct = addr.trim();
+    if (paidOnce[acct.toLowerCase()] &&
+        !confirm('In this session you already paid for that address. Pay AGAIN (a second payment)?')) return;
+    const fetchUrl = url + '?address=' + encodeURIComponent(acct);
+    buyInFlight = true; btn.disabled = true;
+    const say = (html, cls) => { status.className = 'buy-status ' + (cls || ''); status.innerHTML = html; };
+    try {
+      say('Connecting…');
+      const kind = force || (window.ethereum || injectedProviders().length ? 'injected' : 'walletconnect');
+      const { provider, account, label } = await connectWallet(kind);
+      say('Wallet ' + esc(shortAddr(account)) + ' (' + esc(label) + ') — checking the network…');
+      await ensureBase(provider);
+
+      say('Reading the price…');
+      const first = await fetch(fetchUrl, { headers: { accept: 'application/pdf' } });
+      if (first.status !== 402) {
+        const body = await first.text();
+        say('Unexpected answer (HTTP ' + first.status + '). Nothing was charged. ' + esc(body.slice(0, 160)), 'bad');
+        return;
+      }
+      const pr = JSON.parse(b64decode(first.headers.get('PAYMENT-REQUIRED')));
+      const accept = (pr.accepts || []).find(a => a.scheme === 'exact' && a.network === 'eip155:8453'
+                       && String(a.asset).toLowerCase() === XH.usdc.toLowerCase());
+      if (!accept) { say('This challenge has no Base-USDC option. Nothing was charged.', 'bad'); return; }
+      // Never sign for a pay-to address that is not the one our own price list publishes.
+      const pricing = await (await fetch('/api/pricing')).json();
+      if (String(accept.payTo).toLowerCase() !== String(pricing.rules.pay_to).toLowerCase()) {
+        say('The challenge asks for a different pay-to address than we publish — refusing to sign.', 'bad'); return;
+      }
+      const usd = (Number(accept.amount) / 1e6).toFixed(2);
+      say('Confirm in your wallet: ' + usd + ' USDC to ' + esc(shortAddr(accept.payTo)) + ' on Base.');
+
+      const validBefore = String(Math.floor(Date.now() / 1000) + (accept.maxTimeoutSeconds || 300));
+      const typed = {
+        domain: { name: (accept.extra && accept.extra.name) || 'USD Coin',
+                  version: (accept.extra && accept.extra.version) || '2',
+                  chainId: XH.chainId, verifyingContract: accept.asset },
+        types: { EIP712Domain: XH.domainTypes, TransferWithAuthorization: XH.authTypes },
+        primaryType: 'TransferWithAuthorization',
+        message: { from: account, to: accept.payTo, value: String(accept.amount),
+                   validAfter: '0', validBefore, nonce: randomNonce() }
+      };
+      let signature;
+      try {
+        signature = await provider.request({ method: 'eth_signTypedData_v4', params: [account, JSON.stringify(typed)] });
+      } catch (e) {
+        if (e && e.code === 4001) { say('Signature declined in the wallet. Nothing was charged.', 'bad'); return; }
+        throw e;
+      }
+      // The x402 v2 schema wants a 0x-prefixed signature: some providers return it bare, and the
+      // facilitator then rejects the whole payload (with a misleading schema error), so normalise.
+      signature = String(signature || '').trim();
+      if (!signature.startsWith('0x')) signature = '0x' + signature.replace(/^0x/i, '');
+      if (!/^0x[0-9a-fA-F]{130}$/.test(signature)) {
+        say('The wallet returned a signature we do not recognise (' + signature.length + ' chars). Nothing was charged.', 'bad');
+        return;
+      }
+
+      const envelope = { x402Version: pr.x402Version || 2,
+                         payload: { authorization: { from: typed.message.from, to: typed.message.to,
+                                                     value: typed.message.value, validAfter: typed.message.validAfter,
+                                                     validBefore: typed.message.validBefore, nonce: typed.message.nonce },
+                                    signature },
+                         accepted: accept };
+      if (pr.resource) envelope.resource = pr.resource;
+      if (pr.extensions) envelope.extensions = pr.extensions;
+
+      say('Payment signed — waiting for settlement and the report…');
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 120000);
+      let paid;
+      try {
+        paid = await fetch(fetchUrl, { headers: { 'X-PAYMENT': b64encode(JSON.stringify(envelope)),
+                                            'PAYMENT-SIGNATURE': b64encode(JSON.stringify(envelope)),
+                                            accept: 'application/pdf' }, signal: ctl.signal });
+      } finally { clearTimeout(timer); }
+
+      const proofRaw = paid.headers.get('PAYMENT-RESPONSE');
+      let proof = null;
+      try { proof = proofRaw ? JSON.parse(b64decode(proofRaw)) : null; } catch (e) { proof = null; }
+
+      if (paid.status === 502) { say('Could not fetch data, please try again. <b>Nothing was charged.</b>', 'bad'); return; }
+      if (paid.status === 402) {
+        const body = await paid.text();
+        say('The payment was not accepted. ' + esc(body.slice(0, 200)) +
+            '<br />If the USDC balance or the network is wrong, fix it and try again.', 'bad');
+        return;
+      }
+      if (paid.status !== 200) {
+        const body = await paid.text();
+        say('Failed with HTTP ' + paid.status + '. ' + esc(body.slice(0, 200)) + ' Nothing was charged.', 'bad');
+        return;
+      }
+      const ctype = paid.headers.get('content-type') || '';
+      if (!ctype.includes('pdf')) {
+        const body = await paid.text();
+        say('The answer was not a PDF: ' + esc(body.slice(0, 200)), 'bad');
+        return;
+      }
+      const blob = await paid.blob();
+      paidOnce[acct.toLowerCase()] = true;
+      const objUrl = URL.createObjectURL(blob);
+      const cash = paid.headers.get('x-cash-memo');
+      const tx = proof && proof.transaction ? proof.transaction : null;
+      const link = tx ? '<a class="quote" target="_blank" rel="noopener" href="https://basescan.org/tx/' + tx + '">tx ' + esc(shortAddr(tx)) + ' ↗</a>' : '';
+      say('Paid and delivered (' + (blob.size / 1024).toFixed(1) + ' kB). ' + link +
+          (cash ? ' ' + esc(cash) : ''), 'ok');
+      const dl = document.createElement('a');
+      dl.href = objUrl; dl.download = 'xh-quantum-report.pdf';
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      const again = document.createElement('button');
+      again.type = 'button'; again.className = 'copy-btn'; again.textContent = 'Download again';
+      again.onclick = () => { const a = document.createElement('a'); a.href = objUrl;
+                              a.download = 'xh-quantum-report.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
+      status.appendChild(document.createTextNode(' ')); status.appendChild(again);
+    } catch (e) {
+      const code = (e && e.message) || '';
+      const msg = code === 'no_wallet'
+        ? 'No browser wallet found. Install MetaMask / Coinbase Wallet / Rabby, or use WalletConnect on mobile.' +
+          ' <a class="quote" href="#" id="use-wc">Use WalletConnect instead →</a>'
+        : code === 'chain_declined' ? 'Please switch the wallet to Base (chain 2105) and try again.'
+        : code === 'wallet_lib_offline' ? 'Could not load the WalletConnect helper. Try again.'
+        : code === 'timer_abort' || (e && e.name === 'AbortError') ? 'The wallet or the facilitator took too long. Nothing was charged.'
+        : 'Could not complete the payment: ' + esc(code || String(e));
+      say(msg, 'bad');
+    } finally {
+      buyInFlight = false; btn.disabled = false;
+      const wc = document.querySelector('#use-wc');
+      if (wc) wc.onclick = ev => { ev.preventDefault(); document.querySelector('#buy-pdf .wc-btn').click(); };
+    }
+  }
 
   // tabs
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
@@ -282,20 +543,58 @@
       let h = '';
       h += '<tr><td>' + esc(p.free.ui_check.label) + '</td><td class="price">free</td>' +
            '<td class="note">in this page, max ' + p.free.ui_check.rate_limit_per_hour_ip + '/hour per IP</td></tr>';
+      // One row per OFFER: a route that exists as both GET and POST (the PDF report) is one product
+      // for a human, so the rows are grouped by id and the verbs are listed on one line.
+      const grouped = {};
       p.paid.forEach(r => {
+        const g = grouped[r.id] = grouped[r.id] || {
+          id: r.id, label: r.label, unit: r.unit, price_usdc: r.price_usdc, human_checkout: r.human_checkout,
+          live: r.live, routes: [] };
+        g.routes.push(r.method + ' ' + r.path);
+      });
+      const buyPanel = r =>
+        '<div class="buy" id="buy-pdf">' +
+          '<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" ' +
+                 'placeholder="public address for the report" />' +
+          '<div class="wallet-row">' +
+            '<button class="btn small buy-btn" type="button">Buy in the browser — ' + money(r.price_usdc) + '</button>' +
+            '<button class="btn small ghost wc-btn" type="button">WalletConnect (mobile)</button>' +
+          '</div>' +
+          '<div class="buy-status" role="status"></div>' +
+          '<div class="note">One signature in your wallet on Base settles this over x402 (you pay no gas). ' +
+          'The PDF is built by our server first, and the money settles only after it is ready — a failed chain ' +
+          'read means nothing is charged. No wallet address is stored, and we never ask for a seed phrase or key.' +
+          '</div>' +
+        '</div>';
+      Object.values(grouped).forEach(r => {
         const soon = r.human_checkout === 'coming_soon';
-        h += '<tr><td>' + esc(r.label) + '<div class="mono">' + esc(r.path) + ' (' + esc(r.unit) + ')</div></td>' +
+        h += '<tr><td>' + esc(r.label) + '<div class="mono">' + esc(r.routes.join('  ·  ')) + ' (' + esc(r.unit) + ')</div></td>' +
              '<td class="price">' + money(r.price_usdc) + '</td>' +
-             '<td>' + (soon
-                ? '<span class="soon" title="The machine rail is live: an agent can pay this through x402 today. Browser checkout is not built yet, so no fake checkout is shown.">Buy in browser — coming soon</span><div class="note">agents: live via x402</div>'
+             '<td>' + (r.id === 'report-pdf' ? buyPanel(r)
+                : soon ? '<span class="soon" title="The machine rail is live: an agent can pay this through x402 today. Browser checkout is not built yet, so no fake checkout is shown.">Buy in browser — coming soon</span><div class="note">agents: live via x402</div>'
                 : '<span class="note">agent, via x402</span>') + '</td></tr>';
       });
       (p.quote_only || []).forEach(q => {
         h += '<tr><td>' + esc(q.label) + '<div class="mono">' + esc(q.unit) + '</div></td>' +
              '<td class="price">' + esc(q.price_label) + '</td>' +
-             '<td><a class="quote" href="' + esc(q.contact) + '">Request a quote</a><div class="note">quote only, no automated checkout</div></td></tr>';
+             '<td><div class="quote-box">' +
+               '<a class="quote" href="' + esc(quoteMailto(q)) + '">Request a quote →</a>' +
+               '<div class="mail-addr mono note" data-email="' + esc(q.contact_email) + '">' + esc(q.contact_email) + '</div>' +
+               '<button class="copy-btn" type="button">Copy email</button>' +
+               '<div class="note">' + esc(q.scope_note || '') + '</div>' +
+               '<div class="note">' + esc(q.note || '') + '</div>' +
+             '</div></td></tr>';
       });
       $('#price-rows').innerHTML = h;
+      $('#price-rows').querySelectorAll('.copy-btn').forEach(b => {
+        b.onclick = () => { const box = b.closest('.quote-box'); if (box) copyEmail(b, box.querySelector('.mail-addr').dataset.email); };
+      });
+      const bp = document.querySelector('#buy-pdf');
+      if (bp) {
+        const st = bp.querySelector('.buy-status');
+        bp.querySelector('.buy-btn').onclick = ev => buyPdf(ev.currentTarget, st, '/api/report/pdf', 'injected');
+        bp.querySelector('.wc-btn').onclick = ev => buyPdf(ev.currentTarget, st, '/api/report/pdf', 'walletconnect');
+      }
       $('#price-notes').innerHTML = 'A cached answer does not make a paid request free: the x402 challenge is still ' +
         'required. If an upstream chain read fails, nothing is charged. ' + esc(p.disclaimer);
       pricingLoaded = true;

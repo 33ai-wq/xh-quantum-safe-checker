@@ -1,0 +1,40 @@
+{
+ "what": "End-to-end browser purchase of one PDF report through the live x402 challenge",
+ "date": "2026-12-06 (server CST) / 2026-12-06T15:57:56Z (block time)",
+ "route": "GET /api/report/pdf?address=1BitcoinEaterAddressDontSendf59kuE",
+ "price_charged_usdc": 0.40,
+ "price_published_usdc": 3.99,
+ "price_note": "The owner asked for a controlled test at a reduced price. The published price in pricing.json stayed 3.99 the whole time and is back in force; the reduced price existed only while a temporary systemd drop-in (XH_QUANTUM_PDF_TEST_PRICE) was set, and it was reported in /health and /api/pricing while active.",
+ "flow": [
+  "click 'Buy in the browser' on the Pricing tab",
+  "wallet connect (injected EIP-1193 / EIP-6963; WalletConnect path also implemented)",
+  "chain check: eth_chainId must be 0x2105, else wallet_switchEthereumChain (add-chain fallback)",
+  "unpaid GET -> HTTP 402 + PAYMENT-REQUIRED header",
+  "the page decodes the challenge, picks exact/eip155:8453/canonical-USDC, verifies payTo against its own /api/pricing before signing",
+  "wallet signs EIP-712 TransferWithAuthorization (EIP-3009), value 400000 atomic USDC",
+  "retry the SAME request with the X-PAYMENT envelope (x402Version 2, payload.authorization, accepted, resource)",
+  "server verifies with the CDP facilitator, builds the PDF, then settles",
+  "HTTP 200 application/pdf (4711 bytes) -> auto-download + Basescan tx link + Download-again button"
+ ],
+ "settlement": {
+  "tx": "0x7e3c509819e37c0ff89eb0d90f41f2fb892733b935b9552ed1fc3c1c149d835d",
+  "block": 66911505,
+  "status": "0x1",
+  "usdc_transfer": {"from": "0x99Cc2cA01841ca704C834415b5909bE591f36d27", "to": "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0", "amount_usdc": 0.40},
+  "recheck": "read back independently from the receipt over public Base RPC (not from the app's own claim)"
+ },
+ "delivered_file": {"name": "xh-quantum-report.pdf", "bytes": 4711, "verified": "exists on disk in the browser's download directory after the click"},
+ "wallet_step": "The wallet-signing step was emulated by the test harness (tests/e2e_browser_buy.py), which acts as the wallet: it signs with the funded test buyer key and REFUSES anything that is not an EIP-3009 authorization on Base USDC to our treasury, above a cap. The typed data it signs is the one the PAGE built, so the page's own payment code is what is under test. The product never sees a key.",
+ "real_wallet_equivalence": "A real wallet (MetaMask / Coinbase / Rabby / WalletConnect) signs the identical EIP-712 payload; the only difference is that a human clicks Confirm. The 402 challenge, the facilitator, the settlement and the PDF delivery are the production ones.",
+ "other_paid_route_tested_same_day": {
+  "route": "GET /api/migration-plan",
+  "price_usdc": 0.10,
+  "tx": "0xab5d1f5d4f90c14be1a4a6719f4aac305c5fa6d4cfe4a545771a3a835b25e96e",
+  "result": "HTTP 200 with the migration-plan document"
+ },
+ "finding_worth_keeping": {
+  "symptom": "the facilitator answered 400 with 'input does not contain the discriminator property \"type\"' and the client saw the 402 again",
+  "cause": "the signature was sent WITHOUT the 0x prefix (eth_account prints HexBytes bare in some versions)",
+  "fix": "the page now normalises and validates the signature (0x + 130 hex chars) before sending; the harness does the same"
+ }
+}

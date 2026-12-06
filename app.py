@@ -51,6 +51,13 @@ CDP_HOST, CDP_BASE_PATH = "api.cdp.coinbase.com", "/platform/v2/x402"
 CDP_ENV_FILE = os.environ.get("CDP_ENV_FILE", "/home/ubuntu/prpo_ai/cdp/.env.cdp")
 BUILDER_CODE_APP = os.environ.get("XH_BUILDER_CODE", "bc_51mt5z15").strip()
 ETHERSCAN_API_KEY = os.environ.get("ETHERSCAN_API_KEY", "").strip()
+# ── one-off browser-buy test price (Boss, 6 Dec 2026) ────────────────────────────────────────────────
+# The published price for the PDF report lives in pricing.json and is $3.99. For the controlled
+# end-to-end browser test the owner wants the SAME route to charge $0.50 for the duration of the test.
+# This override exists ONLY when the env var is set; it is logged loudly at startup and reported in
+# /health and /api/pricing, so an override left on by accident is visible instead of silent.
+TEST_PDF_PRICE = os.environ.get("XH_QUANTUM_PDF_TEST_PRICE", "").strip()
+TEST_PDF_ROUTE_ID = "report-pdf"
 CACHE_TTL_S = int(os.environ.get("XH_QUANTUM_CACHE_TTL", "60"))
 FREE_PER_HOUR = int(os.environ.get("XH_QUANTUM_FREE_PER_HOUR", "10"))
 MAX_BATCH = int(os.environ.get("XH_QUANTUM_MAX_BATCH", "50"))
@@ -164,7 +171,19 @@ def _batch_price(_context=None) -> str:
 def _price_of(key: str):
     if key == BATCH_KEY:
         return _batch_price
-    return f"${float(ROUTES_PRICING[key]['price_usdc']):.2f}"
+    row = ROUTES_PRICING[key]
+    if TEST_PDF_PRICE and row.get("id") == TEST_PDF_ROUTE_ID:
+        return f"${float(TEST_PDF_PRICE):.2f}"
+    return f"${float(row['price_usdc']):.2f}"
+
+
+def _test_price_note() -> dict:
+    """What the override is doing, so it can never hide behind the published price."""
+    if not TEST_PDF_PRICE:
+        return {"active": False}
+    return {"active": True, "route_id": TEST_PDF_ROUTE_ID, "effective_usdc": float(TEST_PDF_PRICE),
+            "published_usdc": float(ROUTES_PRICING["GET /api/report/pdf"]["price_usdc"]),
+            "note": "temporary override for a controlled browser-buy test; the published price stays as in pricing.json"}
 
 
 def _cdp_credentials() -> dict:
@@ -282,6 +301,10 @@ try:
     GATE_OK = True
     log.info("x402 gate ON | facilitator=%s | %d paid routes -> %s",
              FACILITATOR_URL, len(X402_ROUTES), TREASURY_BASE)
+    if TEST_PDF_PRICE:
+        log.warning("!!! TEST PRICE ACTIVE: the PDF report is charging $%s instead of the published $%s "
+                    "— remove XH_QUANTUM_PDF_TEST_PRICE to restore the published price",
+                    TEST_PDF_PRICE, ROUTES_PRICING["GET /api/report/pdf"]["price_usdc"])
 except Exception as e:  # fail CLOSED: paid routes must never fall open
     X402_ROUTES, GATE = {}, None
     GATE_ERROR = f"{type(e).__name__}: {e}"
@@ -378,12 +401,15 @@ async def x402_gate(request: Request, call_next):
         return await call_next(request)
 
     had_payment = bool(request.headers.get("x-payment") or request.headers.get("payment-signature"))
+    eff_method = str(request.scope.get("method", request.method)).upper()
     resp = await GATE(request, call_next)
     if resp.status_code == 402:
         count(path, "challenge_402")
         return _enrich_402(resp, key)
-    if resp.status_code < 400 and not had_payment:
-        # MUST never happen: a paid route answered without a verified payment. Counter, don't hide it.
+    if resp.status_code < 400 and not had_payment and eff_method == paid:
+        # Only the DECLARED PAID VERB answering without a payment is a red flag. OPTIONS (CORS
+        # preflight) and HEAD are not the paid verb — they carry no body, so a 200 there is normal
+        # and must not be counted as a sale or as a leak.
         log.error("paid route %s answered %s with NO payment header", path, resp.status_code)
         count(path, "served_without_payment")
     return resp
@@ -427,13 +453,21 @@ async def health():
     return {"status": "ok" if GATE_OK else "degraded", "service": "xh-quantum-safe-checker",
             "payment_gate": "on" if GATE_OK else "off", "gate_error": GATE_ERROR or None,
             "versions": {"checks": "1.0", "pricing": PRICING.get("updated")},
+            "test_price_override": _test_price_note(),
             "time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "free_ui_check": "/api/free-check", "pricing": "/api/pricing"}
 
 
 @app.get("/api/pricing")
 async def pricing():
-    return PRICING
+    out = json.loads(json.dumps(PRICING))          # a copy: the file on disk is never rewritten
+    if TEST_PDF_PRICE:
+        for row in out["paid"]:
+            if row.get("id") == TEST_PDF_ROUTE_ID:
+                row["published_price_usdc"] = row["price_usdc"]
+                row["price_usdc"] = float(TEST_PDF_PRICE)
+        out["test_price_override"] = _test_price_note()
+    return out
 
 
 @app.get("/api/free-check")

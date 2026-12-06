@@ -62,7 +62,7 @@
       "label": "PDF report for one wallet (result + migration plan + disclaimer + data date)",
       "checkout": "x402",
       "live": true,
-      "human_checkout": "coming_soon"
+      "human_checkout": "live"
     },
     {
       "id": "report-pdf",
@@ -75,7 +75,7 @@
       "label": "PDF report for one wallet (GET form, address in the query string)",
       "checkout": "x402",
       "live": true,
-      "human_checkout": "coming_soon"
+      "human_checkout": "live"
     },
     {
       "id": "report-batch-pdf",
@@ -100,8 +100,20 @@
       "label": "Treasury / DAO audit (more than 50 addresses or multisig)",
       "checkout": "manual",
       "live": false,
-      "contact": "https://xhagents.xyz/#contact",
-      "note": "Quote only. There is no automated checkout for this tier."
+      "contact_email": "xh_agents@agents.world",
+      "contact_subject": "Quote request: XH Quantum-Safe Checker audit",
+      "request_fields": [
+        "Organization / name:",
+        "Reply contact (email or Telegram):",
+        "Approximate number of addresses:",
+        "Chains (Bitcoin / EVM, and which):",
+        "Multisig type (Safe / P2SH / P2WSH / other / none):",
+        "Deadline:",
+        "",
+        "Please do NOT send any wallet address, seed phrase or private key. Only the scope above is needed."
+      ],
+      "scope_note": "Starts at $49 and depends on scope. Multisig and contract accounts (e.g. a Safe) are only partly assessed by the checker — a single address reveals neither the script nor the owner set — so the scope is confirmed first and then quoted.",
+      "note": "Quote only. There is no automated checkout for this tier. The request goes to our agent mailbox; the reply is written by a human first, never auto-sent."
     }
   ],
   "rules": {

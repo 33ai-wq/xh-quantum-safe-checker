@@ -21,8 +21,8 @@ Live: <https://quantum.xhagents.xyz> — free check in the browser, JSON + PDF o
 | Single check (JSON) | `GET /api/check?address=…` · **$0.05** |
 | Batch (≤50) | `POST /api/batch` `{"addresses":[…]}` · **$0.05 per address**, the 402 quotes the total |
 | Migration plan | `GET /api/migration-plan?address=…` · **$0.10** |
-| PDF report, one wallet | `POST`/`GET /api/report/pdf` · **$3.99** (browser button = "coming soon") |
-| PDF report, batch | `POST /api/report/batch-pdf` · **$14.99** |
+| PDF report, one wallet | `GET`/`POST /api/report/pdf` · **$3.99** — **browser buy LIVE** (tested end-to-end, real settlement); agents pay the same route over x402 |
+| PDF report, batch | `POST /api/report/batch-pdf` · **$14.99** (browser button still "coming soon": the batch UI is not built and untested checkout buttons are not shipped) |
 | Treasury/DAO audit | >50 addresses or multisig · **from $49**, quote only, no automated checkout |
 | Price list | `GET /api/pricing` (source of truth: `pricing.json`) |
 | Discovery | `GET /.well-known/x402` · health: `GET /health` |
@@ -111,10 +111,33 @@ and 66507543, and each carries an ERC-20 `Transfer` of exactly **0.050000 USDC**
 the settlement receipts are in `tests/evidence/paid-call-*-20261206.json`. A 2-address batch challenge
 (unpaid, therefore free) quoted **$0.10**, so the batch total really is computed from the body you post.
 
+## Browser purchase — live and tested end-to-end (6 Dec 2026)
+
+The Pricing tab's PDF row is a real checkout now: connect a wallet (injected EIP-1193 / EIP-6963 —
+MetaMask, Coinbase Wallet, Rabby… — or WalletConnect for mobile, loaded from the fleet's existing
+bundle), the page checks the network (Base, with a switch/add-chain offer), signs **one EIP-712
+`TransferWithAuthorization`** (EIP-3009, so the buyer pays no gas — the CDP facilitator submits it),
+then retries the *same* request with the `X-PAYMENT` envelope. The server verifies, builds the PDF
+**first**, and only then settles: a failed chain read answers 502 with **no charge**.
+
+Verified with real money: `GET /api/report/pdf` bought in a browser at a **test price of $0.40** —
+HTTP 200 `application/pdf`, **4711 bytes written to disk by the download**, settlement
+`0x7e3c509819e37c0ff89eb0d90f41f2fb892733b935b9552ed1fc3c1c149d835d` (block 66911505, 0.40 USDC
+payer→treasury, re-checked from the receipt). Evidence: `tests/evidence/browser-buy-20261206.json`.
+The same day, `GET /api/migration-plan` settled at its published $0.10
+(`0xab5d1f5d…`). The published PDF price stayed **$3.99** throughout and is back in force.
+
+One finding worth keeping: a signature sent **without a `0x` prefix** makes the CDP facilitator reject
+the whole payload with a misleading `input does not contain the discriminator property "type"`. The
+page now normalises and validates the signature (`0x` + 130 hex) before sending.
+
 ## Honest gaps
 
-* The browser "buy a PDF report" button still says **coming soon** on purpose: no fake checkout is shipped.
-  Machine buyers can already pay the same report over x402.
+* The **batch PDF** ("Buy in browser", $14.99) is still **coming soon**: it needs a multi-address input
+  and its own funded test window; an untested checkout button is never shipped.
+* The browser test's **wallet** step is emulated by `tests/e2e_browser_buy.py` (it signs with the funded
+  test key and refuses anything outside Base-USDC→our-treasury under a cap). A real wallet signs the
+  identical payload — the click-through with a real hardware wallet is the owner's final check.
 * `ETHERSCAN_API_KEY` is not configured, so no EVM first-transaction date is reported (the field is
   simply absent — it is never guessed).
 * TLS renewal for `quantum.xhagents.xyz` was issued with a **virtualenv certbot**
