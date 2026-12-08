@@ -11,10 +11,14 @@
 |---|---|
 | Layanan | `xh-quantum.service` (systemd, enabled) → uvicorn 127.0.0.1:8998, kode `/home/ubuntu/xh-quantum` |
 | Situs | https://quantum.xhagents.xyz (docroot `/var/www/quantum.xhagents.xyz`, nginx `quantum.xhagents.xyz`) |
-| Repo | https://github.com/33ai-wq/xh-quantum-safe-checker (commit terakhir `41236c5`) |
+| Repo | https://github.com/33ai-wq/xh-quantum-safe-checker (commit terakhir `66e062e`) |
 | UI XH Agents | https://xhagents.xyz (docroot `/var/www/xhagents-www`, repo `xhagents-web` `266f6ad`) |
 | Cron | `xh-quantum-quote-watch` (`a57ea9ed1d99`, */10, Telegram) · `xh-quantum-pricing-report` (`d861febdb823`, 08:05 harian) |
 | Dompet uji | `0x99Cc2cA01841ca704C834415b5909bE591f36d27` · saldo USDC: **0,048286** (kunci di `/home/ubuntu/prpo_ai/keys/test_buyer.key`, mode 600) |
+
+**8 Des 2026 — label status kini bahasa Inggris:** `SAFE` / `CAUTION` / `DANGER` / `NOT ASSESSABLE` (kunci `status`
+`safe/caution/danger/not_assessable` dan ikon 🟢🟡🔴⚪ TIDAK berubah) di jawaban API, PDF, README; tombol dan kode
+pembayaran tidak disentuh. Commit `66e062e`.
 
 Harga publik (`pricing.json`): cek $0,05 · batch $0,05/alamat · rencana migrasi $0,10 · **PDF $3,99** (single, buy-in-browser LIVE) ·
 PDF batch $14,99 (*coming soon* — belum dibangun/diuji) · audit Treasury/DAO mulai $49 (quote saja).
