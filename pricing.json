@@ -127,7 +127,7 @@
   },
   "human_checkout": {
     "browser_fiat_or_card": "coming_soon",
-    "note": "The human 'buy a PDF report' button in the UI says 'Coming soon' until a browser checkout exists. This is deliberate: no fake checkout is shipped. Machine buyers can already pay the same report through x402."
+    "note": "The single-wallet PDF report has a LIVE browser checkout (USDC on Base, tested with real money on 6 Dec 2026). The batch PDF report's button still says 'Coming soon' because it is not built or tested yet, and no fiat or card checkout is shipped at all: every paid offer is settled in USDC on Base, from a browser wallet or by a machine through x402. Machine buyers can already pay through x402."
   },
   "disclaimer": "This is not financial advice. The check is based on public-key exposure and is not a guarantee that funds are 100% safe from a future quantum attack."
 }

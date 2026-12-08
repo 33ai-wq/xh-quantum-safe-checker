@@ -230,7 +230,7 @@ def builder_code_extension() -> dict:
 
 DESCRIPTIONS = {
     "GET /api/check": ("Check one public Bitcoin or EVM address and return its public-key exposure "
-                       "status (AMAN/WASPADA/BAHAYA/TIDAK DAPAT DINILAI), the evidence behind it, the "
+                       "status (SAFE/CAUTION/DANGER/NOT ASSESSABLE), the evidence behind it, the "
                        "balance and the fixed XH migration plan. Deterministic rules, no LLM."),
     "POST /api/batch": ("Check up to 50 public addresses in one call. Price is $0.05 per address: the "
                         "402 challenge quotes the total for the batch you posted."),
@@ -253,7 +253,7 @@ EXAMPLES = {
 }
 OUT_EXAMPLES = {
     "GET /api/check": {"address": "1BitcoinEaterAddressDontSendf59kuE", "network": "Bitcoin (mainnet)",
-                       "type": "P2PKH", "status": "safe", "status_label": "AMAN", "balance": {"btc": 13.42}},
+                       "type": "P2PKH", "status": "safe", "status_label": "SAFE", "balance": {"btc": 13.42}},
     "POST /api/batch": {"count": 2, "results": [{"status": "safe"}, {"status": "danger"}], "total_usdc": 0.10},
     "GET /api/migration-plan": {"status": "caution", "migration_plan": ["1.", "2.", "3."]},
     "POST /api/report/pdf": {"content_type": "application/pdf", "bytes": 41230},

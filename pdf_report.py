@@ -253,7 +253,7 @@ def build_batch_report(cards: list[dict], batch_id: str, checked_at: str) -> byt
         if c.get("status") in ("danger", "caution"):
             r.para("   " + c["recommendation"], size=9.5, indent=16)
         r.space(6)
-    r.h2("Migration plan (applies to any address marked BAHAYA or WASPADA)")
+    r.h2("Migration plan (applies to any address marked DANGER or CAUTION)")
     for i, step in enumerate(cards[0]["migration_plan"], start=1):
         r.para(f"{i}. {step}", size=10.0)
     r.h2("Disclaimer")

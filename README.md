@@ -36,10 +36,10 @@ rest of the fleet uses. **No paid data provider** is used anywhere.
 
 | | meaning |
 |---|---|
-| 🟢 **AMAN** | non-Taproot address with no outgoing transaction yet (only the key *hash* is visible), or a never-used address |
-| 🟡 **WASPADA** | key is already visible (a spend happened, or a Taproot output exists) but the balance is empty |
-| 🔴 **BAHAYA** | key is visible **and** there is a balance — a reused address, or any funded Taproot address |
-| ⚪ **TIDAK DAPAT DINILAI** | contract code is deployed at the address (smart wallet / contract): a public-key assessment does not apply |
+| 🟢 **SAFE** | non-Taproot address with no outgoing transaction yet (only the key *hash* is visible), or a never-used address |
+| 🟡 **CAUTION** | key is already visible (a spend happened, or a Taproot output exists) but the balance is empty |
+| 🔴 **DANGER** | key is visible **and** there is a balance — a reused address, or any funded Taproot address |
+| ⚪ **NOT ASSESSABLE** | contract code is deployed at the address (smart wallet / contract): a public-key assessment does not apply |
 
 EIP-7702 delegated EOAs (`0xef0100…`) are still assessed **as EOAs** — that delegation is not a contract
 account. Taproot is treated conservatively: a script-path-only spend can be more private, but that cannot
@@ -88,12 +88,12 @@ XH_QUANTUM_PORT=8998 /home/ubuntu/prpo_ai/venv/bin/python -m uvicorn app:app --h
 
 | address | type | result | balance |
 |---|---|---|---|
-| `1BitcoinEaterAddressDontSendf59kuE` | P2PKH | 🟢 AMAN — 5,898 deposits, 0 spends | 13.41974675 BTC |
-| `34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo` | P2SH | 🔴 BAHAYA — 451 spent txos (reused) | 248,597.59320425 BTC |
-| `3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J` | P2SH | 🟡 WASPADA — exposed 2026-11-27, emptied | 0 BTC |
-| `bc1p0qgmkuz3uqhzkz9j3utm6n5dkrsg3vmq3pn33grknxhk8dyxnecsuu29an` | P2TR | 🔴 BAHAYA — Taproot, key visible from 2026-11-25 | 0.05113857 BTC |
-| `0xD77E432009Df8817de3aD45e221Aed3B2A73172A` | contract (minimal proxy) | ⚪ TIDAK DAPAT DINILAI | 0.00000792 ETH on Base |
-| `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` | EIP-7702 delegated EOA | 🔴 BAHAYA — nonce 70 on Base, 5,975 on Ethereum | 602.16 native across 6 chains |
+| `1BitcoinEaterAddressDontSendf59kuE` | P2PKH | 🟢 SAFE — 5,898 deposits, 0 spends | 13.41974675 BTC |
+| `34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo` | P2SH | 🔴 DANGER — 451 spent txos (reused) | 248,597.59320425 BTC |
+| `3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J` | P2SH | 🟡 CAUTION — exposed 2026-11-27, emptied | 0 BTC |
+| `bc1p0qgmkuz3uqhzkz9j3utm6n5dkrsg3vmq3pn33grknxhk8dyxnecsuu29an` | P2TR | 🔴 DANGER — Taproot, key visible from 2026-11-25 | 0.05113857 BTC |
+| `0xD77E432009Df8817de3aD45e221Aed3B2A73172A` | contract (minimal proxy) | ⚪ NOT ASSESSABLE | 0.00000792 ETH on Base |
+| `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` | EIP-7702 delegated EOA | 🔴 DANGER — nonce 70 on Base, 5,975 on Ethereum | 602.16 native across 6 chains |
 
 Full machine-readable evidence: `tests/evidence/verified-20261206.json`.
 

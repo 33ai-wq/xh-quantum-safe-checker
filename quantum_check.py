@@ -66,7 +66,7 @@ MIGRATION_PLAN = [
     "Create a new wallet with a NEW seed phrase, ideally on hardware or an offline device. "
     "For Bitcoin choose a bc1q (SegWit) address, not a bc1p (Taproot) address.",
     "Move ALL of the balance in ONE transaction with a fee high enough to confirm quickly "
-    "(Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For an AMAN address do not send "
+    "(Bitcoin: sweep every UTXO; EVM: per chain, keep enough for gas). For a SAFE address do not send "
     "a small test transaction first, because that is exactly what would expose the public key.",
     "Verify the transaction in a block explorer, stop using the old address, then re-check the new address here. "
     "The new wallet is still ECDSA: migrating only reduces exposure until post-quantum standards are live on mainnet.",
@@ -510,7 +510,7 @@ def check_evm(t: Target, with_exposure_date: bool = True, etherscan_key: str = "
 
 
 # ── card assembly ─────────────────────────────────────────────────────────────
-STATUS_LABEL = {"safe": "AMAN", "caution": "WASPADA", "danger": "BAHAYA", "not_assessable": "TIDAK DAPAT DINILAI"}
+STATUS_LABEL = {"safe": "SAFE", "caution": "CAUTION", "danger": "DANGER", "not_assessable": "NOT ASSESSABLE"}
 STATUS_ICON = {"safe": "🟢", "caution": "🟡", "danger": "🔴", "not_assessable": "⚪"}
 
 

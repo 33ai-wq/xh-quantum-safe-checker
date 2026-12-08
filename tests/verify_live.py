@@ -25,11 +25,11 @@ ORIGIN = "https://quantum.xhagents.xyz"
 EVIDENCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evidence")
 
 TEST_ADDRESSES = [
-    ("1BitcoinEaterAddressDontSendf59kuE", "AMAN with a balance (never spent: 5,898 deposits, 0 spends)"),
-    ("34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo", "BAHAYA with a balance (reused address, 451 spent txos)"),
-    ("3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J", "WASPADA, balance 0 (spent everything)"),
+    ("1BitcoinEaterAddressDontSendf59kuE", "SAFE with a balance (never spent: 5,898 deposits, 0 spends)"),
+    ("34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo", "DANGER with a balance (reused address, 451 spent txos)"),
+    ("3GRrBhs8U2rf6G5cPHCuWQWhUQNC3cLi4J", "CAUTION, balance 0 (spent everything)"),
     ("bc1p0qgmkuz3uqhzkz9j3utm6n5dkrsg3vmq3pn33grknxhk8dyxnecsuu29an", "Taproot edge case (key exposed by design)"),
-    ("0xD77E432009Df8817de3aD45e221Aed3B2A73172A", "smart-contract account edge case -> TIDAK DAPAT DINILAI"),
+    ("0xD77E432009Df8817de3aD45e221Aed3B2A73172A", "smart-contract account edge case -> NOT ASSESSABLE"),
     ("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "EIP-7702 delegated EOA edge case -> assessed as an EOA"),
 ]
 

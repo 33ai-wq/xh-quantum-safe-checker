@@ -224,7 +224,8 @@ class TestPricingShape(unittest.TestCase):
         self.assertEqual(by_id["api-batch"]["max_addresses"], 50)
         self.assertEqual(by_id["report-pdf"]["price_usdc"], 3.99)
         self.assertEqual(by_id["report-batch-pdf"]["price_usdc"], 14.99)
-        self.assertEqual(by_id["report-pdf"]["human_checkout"], "coming_soon")
+        self.assertEqual(by_id["report-pdf"]["human_checkout"], "live")  # single-wallet PDF: browser checkout live (tested 6 Dec 2026)
+        self.assertEqual(by_id["report-batch-pdf"]["human_checkout"], "coming_soon")  # batch PDF: not built/tested yet, so no button
         self.assertEqual(p["quote_only"][0]["checkout"], "manual")
         self.assertEqual(p["rules"]["pay_to"], "0x6cb53f00a586f7704e1f7121c2e397b579eb3ed0")
 
