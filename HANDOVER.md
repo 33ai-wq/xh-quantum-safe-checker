@@ -11,7 +11,7 @@
 |---|---|
 | Layanan | `xh-quantum.service` (systemd, enabled) → uvicorn 127.0.0.1:8998, kode `/home/ubuntu/xh-quantum` |
 | Situs | https://quantum.xhagents.xyz (docroot `/var/www/quantum.xhagents.xyz`, nginx `quantum.xhagents.xyz`) |
-| Repo | https://github.com/33ai-wq/xh-quantum-safe-checker (commit terakhir `66e062e`) |
+| Repo | https://github.com/33ai-wq/xh-quantum-safe-checker (commit produk terakhir `66e062e`; commit di atasnya hanya menyunting HANDOVER ini) |
 | UI XH Agents | https://xhagents.xyz (docroot `/var/www/xhagents-www`, repo `xhagents-web` `266f6ad`) |
 | Cron | `xh-quantum-quote-watch` (`a57ea9ed1d99`, */10, Telegram) · `xh-quantum-pricing-report` (`d861febdb823`, 08:05 harian) |
 | Dompet uji | `0x99Cc2cA01841ca704C834415b5909bE591f36d27` · saldo USDC: **0,048286** (kunci di `/home/ubuntu/prpo_ai/keys/test_buyer.key`, mode 600) |
